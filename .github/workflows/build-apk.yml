@@ -1,0 +1,57 @@
+name: Build Android APK (عويس × السكرتح)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install Capacitor & Prepare Web Assets
+        run: |
+          npm install
+          npm run prepare-web
+          npx cap add android
+          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../3wees-fight.apk
+
+      - name: Upload 3wees-fight.apk Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3wees-fight-apk
+          path: 3wees-fight.apk
+
+      - name: Publish Direct APK Download Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete v1.0 --yes || true
+          gh release create v1.0 3wees-fight.apk \
+            --title "عويس × السكرتح 3D — Android APK (v1.0)" \
+            --notes "تحميل مباشر للعبة عويس × السكرتح (والحكم عرجة) للأندرويد — أونلاين 2 لاعبين ولوكال! للآيفون افتح رابط GitHub Pages من Safari واضغط إضافة إلى الشاشة الرئيسية."
