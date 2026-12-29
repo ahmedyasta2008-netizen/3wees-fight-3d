@@ -1,0 +1,9 @@
+{
+  "appId": "com.owais.sakartah.fight",
+  "appName": "عويس × السكرتح",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  }
+}
