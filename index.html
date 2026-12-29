@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0a1d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <title>عويس × السكرتح — International Fight 3D</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ================= MAIN MENU ================= -->
+  <section id="screen-menu" class="screen">
+    <div class="logo-wrap">
+      <div class="logo-badge">INTERNATIONAL KARATE REMASTERED 3D</div>
+      <h1 class="logo-title">عويس × السكرتح</h1>
+      <p class="logo-sub">قتال 3D بكوالتي عالية • 5 أطقم لبس • كلام الشخصيات • لوكال وأونلاين</p>
+    </div>
+
+    <div class="menu-card">
+      <div class="mode-grid">
+        <button class="btn btn-mode online" id="btn-mode-online">
+          <div>
+            <span class="m-title">🌐 أونلاين مع صاحبك (Online 2P)</span>
+            <span class="m-desc">العب من موبايلك ضد صاحبك بكود غرفة (إنترنت / واي فاي)</span>
+          </div>
+          <span class="m-icon">⚔️</span>
+        </button>
+
+        <button class="btn btn-mode primary" id="btn-mode-local">
+          <div>
+            <span class="m-title">لاعب ضد لاعب (لوكال - Local 2P)</span>
+            <span class="m-desc">العب مع صاحبك على نفس الكيبورد</span>
+          </div>
+          <span class="m-icon">🥊</span>
+        </button>
+
+        <button class="btn btn-mode" id="btn-mode-cpu">
+          <div>
+            <span class="m-title">ضد الكمبيوتر (1P vs CPU)</span>
+            <span class="m-desc">اتدرب وتحدى الذكاء الاصطناعي (سهل / متوسط / صعب)</span>
+          </div>
+          <span class="m-icon">🤖</span>
+        </button>
+      </div>
+
+      <div class="rule-row">
+        <label>نظام اللعب:</label>
+        <div class="pill-group" id="rule-pills">
+          <button class="pill active" data-rule="arcade">أركيد (HP + كومبو)</button>
+          <button class="pill" data-rule="classic">كاراتيه كلاسيك (نقاط الحكم)</button>
+        </div>
+      </div>
+
+      <div class="rule-row" style="margin-top:8px;" id="cpu-diff-row">
+        <label>صعوبة الكمبيوتر:</label>
+        <div class="pill-group" id="diff-pills">
+          <button class="pill" data-diff="easy">سهل</button>
+          <button class="pill active" data-diff="medium">متوسط</button>
+          <button class="pill" data-diff="hard">صعب</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ONLINE LOBBY ================= -->
+  <section id="screen-online" class="screen hidden">
+    <div class="online-box">
+      <h2>🌐 اللعب أونلاين (2 لاعبين)</h2>
+      <p style="margin:0 0 12px;font-size:13px;color:#cbd5e1;">
+        اعمل غرفة وابعث الكود لصاحبك، أو اكتب الكود عشان تدخل غرفته
+      </p>
+
+      <div class="online-actions">
+        <button class="btn btn-mode primary" id="btn-create-room" style="justify-content:center;">
+          إنشاء غرفة جديدة
+        </button>
+        <button class="btn btn-mode online" id="btn-show-join" style="justify-content:center;">
+          انضمام بكود غرفة
+        </button>
+      </div>
+
+      <div id="host-code-area" class="hidden">
+        <div style="font-size:13px;color:#cbd5e1;">كود الغرفة (ابعته لصاحبك):</div>
+        <div class="code-display" id="room-code-text">-----</div>
+        <button class="btn btn-back" id="btn-copy-code">📋 نسخ الكود</button>
+      </div>
+
+      <div id="join-code-area" class="hidden">
+        <input id="join-code-input" class="code-input" maxlength="6" placeholder="A1B2C" />
+        <button class="btn btn-fight" id="btn-join-room" style="width:100%;margin-top:10px;padding:10px;">
+          دخول الغرفة
+        </button>
+      </div>
+
+      <div class="status-msg" id="online-status"></div>
+
+      <button class="btn btn-back" id="btn-online-back" style="margin-top:8px;">رجوع للقائمة</button>
+    </div>
+  </section>
+
+  <!-- ================= CHARACTER & OUTFIT SELECT ================= -->
+  <section id="screen-select" class="screen hidden">
+    <div class="select-wrap">
+      <div class="select-header">
+        <h2>🥋 اختر الشخصيات واللبس والساحة</h2>
+        <div id="select-mode-badge" class="logo-badge" style="margin:0;">LOCAL 2P</div>
+      </div>
+
+      <div class="fighters-grid">
+        <!-- Player 1 -->
+        <div class="player-card p1" id="p1-card">
+          <div class="p-head">
+            <span class="p-tag">اللاعب الأول (P1)</span>
+            <span id="p1-char-title" style="font-size:13px;color:#fde68a;font-weight:700;"></span>
+          </div>
+          <div class="preview-box">
+            <canvas id="preview-p1"></canvas>
+            <div class="preview-quote" id="p1-quote">«يا سكرتحي»</div>
+          </div>
+          <div class="char-row" id="p1-chars"></div>
+          <div class="outfit-label">اختر اللبس (Outfits):</div>
+          <div class="outfit-row" id="p1-outfits"></div>
+        </div>
+
+        <!-- Player 2 -->
+        <div class="player-card p2" id="p2-card">
+          <div class="p-head">
+            <span class="p-tag" id="p2-tag-label">اللاعب الثاني (P2)</span>
+            <span id="p2-char-title" style="font-size:13px;color:#bae6fd;font-weight:700;"></span>
+          </div>
+          <div class="preview-box">
+            <canvas id="preview-p2"></canvas>
+            <div class="preview-quote" id="p2-quote">«السكرتح قادم انتبه»</div>
+          </div>
+          <div class="char-row" id="p2-chars"></div>
+          <div class="outfit-label">اختر اللبس (Outfits):</div>
+          <div class="outfit-row" id="p2-outfits"></div>
+        </div>
+      </div>
+
+      <div class="outfit-label" style="margin-bottom:6px;">اختر ساحة القتال:</div>
+      <div class="stage-strip" id="stage-strip"></div>
+
+      <div class="select-footer">
+        <button class="btn btn-back" id="btn-select-back">← رجوع</button>
+        <div id="online-wait-note" style="font-size:13px;color:#7dd3fc;font-weight:700;" class="hidden">
+          في انتظار المضيف لبدء القتال...
+        </div>
+        <button class="btn btn-fight" id="btn-start-fight">⚔️ ابدأ القتال! FIGHT!</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= IN-GAME HUD ================= -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <!-- P1 HUD (Left) -->
+      <div class="fighter-hud p1">
+        <div class="hud-name-row">
+          <span id="hud-p1-name">عويس</span>
+          <span class="outfit-tag" id="hud-p1-outfit">الأصلي</span>
+        </div>
+        <div class="hp-track"><div class="hp-fill" id="hud-p1-hp"></div></div>
+        <div class="meter-row">
+          <div class="meter-track"><div class="meter-fill" id="hud-p1-meter"></div></div>
+          <div class="orbs-row" id="hud-p1-orbs"></div>
+        </div>
+      </div>
+
+      <!-- Center Timer & Tools -->
+      <div class="hud-center">
+        <div class="timer-box" id="hud-timer">60</div>
+        <div class="round-label" id="hud-round">الجولة 1 • الحكم: عرجة</div>
+        <div class="hud-tools">
+          <button class="tool-btn" id="btn-toggle-bgm" title="موسيقى">🎵</button>
+          <button class="tool-btn" id="btn-toggle-voice" title="صوت الكلام">🗣️</button>
+          <button class="tool-btn" id="btn-toggle-touch" title="أزرار الموبايل">🎮</button>
+          <button class="tool-btn" id="btn-fullscreen" title="ملء الشاشة">⛶</button>
+          <button class="tool-btn" id="btn-exit-match" title="خروج">✖</button>
+        </div>
+      </div>
+
+      <!-- P2 HUD (Right) -->
+      <div class="fighter-hud p2">
+        <div class="hud-name-row">
+          <span class="outfit-tag" id="hud-p2-outfit">الأصلي</span>
+          <span id="hud-p2-name">السكرتح</span>
+        </div>
+        <div class="hp-track"><div class="hp-fill" id="hud-p2-hp"></div></div>
+        <div class="meter-row">
+          <div class="meter-track"><div class="meter-fill" id="hud-p2-meter"></div></div>
+          <div class="orbs-row" id="hud-p2-orbs"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating 3D-projected Speech Bubbles -->
+    <div id="bubble-p1" class="speech-bubble p1-bubble"></div>
+    <div id="bubble-p2" class="speech-bubble p2-bubble"></div>
+    <div id="bubble-ref" class="speech-bubble ref-bubble"></div>
+
+    <!-- Combo Popups -->
+    <div id="combo-p1" class="combo-pop p1"></div>
+    <div id="combo-p2" class="combo-pop p2"></div>
+
+    <!-- Center Announcement Banner -->
+    <div id="banner">ابدأ! FIGHT!</div>
+    <div id="special-callout"></div>
+
+    <!-- Bottom Controls Hint (Desktop) -->
+    <div class="controls-bar" id="controls-bar"></div>
+
+    <!-- Mobile On-Screen Multi-Touch Gamepad -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-pad-left">
+        <button class="t-btn t-up" data-act="up">⬆️</button>
+        <div class="t-row">
+          <button class="t-btn t-dir" data-act="left">⬅️</button>
+          <button class="t-btn t-dir" data-act="down">⬇️</button>
+          <button class="t-btn t-dir" data-act="right">➡️</button>
+        </div>
+      </div>
+      <div class="touch-pad-right">
+        <div class="t-row">
+          <button class="t-btn t-taunt" data-act="taunt">🗣️<span>كلام</span></button>
+          <button class="t-btn t-special" data-act="special">💥<span>قاضية</span></button>
+        </div>
+        <div class="t-row">
+          <button class="t-btn t-punch" data-act="punch">👊<span>لكمة</span></button>
+          <button class="t-btn t-kick" data-act="kick">🦵<span>ركلة</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= VS SPLASH SCREEN ================= -->
+  <section id="screen-vs" class="screen hidden">
+    <div class="vs-split">
+      <div class="vs-side left">
+        <h2 class="vs-name" id="vs-p1-name">عويس</h2>
+        <div class="vs-outfit" id="vs-p1-outfit">الأصلي</div>
+        <div class="vs-quote-pill" id="vs-p1-quote">«يا سكرتحي»</div>
+      </div>
+      <div class="vs-side right">
+        <h2 class="vs-name" id="vs-p2-name">السكرتح</h2>
+        <div class="vs-outfit" id="vs-p2-outfit">الأصلي</div>
+        <div class="vs-quote-pill" id="vs-p2-quote">«السكرتح قادم انتبه»</div>
+      </div>
+      <div class="vs-badge">VS</div>
+      <div class="vs-ref-pill">🦓 الحكم: عرجة</div>
+    </div>
+  </section>
+
+  <!-- ================= VICTORY OVERLAY ================= -->
+  <section id="screen-victory" class="screen hidden">
+    <div class="victory-card">
+      <div class="logo-badge">🏆 WINNER! الفائز</div>
+      <h2 id="victory-name">عويس فاز!</h2>
+      <div class="victory-quote" id="victory-quote">«خلاااااااااص»</div>
+      <div class="victory-btns">
+        <button class="btn btn-fight" id="btn-rematch">🔄 إعادة القتال (Rematch)</button>
+        <button class="btn btn-mode" id="btn-change-chars" style="justify-content:center;">🥋 تغيير الشخصيات واللبس</button>
+        <button class="btn btn-back" id="btn-main-menu">🏠 القائمة الرئيسية</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Libraries (Three.js + PeerJS for Online 2P) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+  <!-- Game Scripts (classic scripts so double-clicking index.html works natively!) -->
+  <script src="js/characters.js"></script>
+  <script src="js/dialogue.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/stages.js"></script>
+  <script src="js/fighter.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/network.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
