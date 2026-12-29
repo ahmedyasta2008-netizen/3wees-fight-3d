@@ -26,6 +26,26 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Configure Google Maven Central Mirror (avoid 429)
+        run: |
+          mkdir -p ~/.gradle
+          cat << 'EOF' > ~/.gradle/init.gradle
+          allprojects {
+            buildscript {
+              repositories {
+                maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+                google()
+                mavenCentral()
+              }
+            }
+            repositories {
+              maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+              google()
+              mavenCentral()
+            }
+          }
+          EOF
+
       - name: Install Capacitor & Prepare Web Assets
         run: |
           npm install
@@ -38,7 +58,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../3wees-fight.apk
 
       - name: Upload 3wees-fight.apk Artifact
