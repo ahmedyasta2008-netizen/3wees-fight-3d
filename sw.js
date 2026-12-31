@@ -1,4 +1,4 @@
-const CACHE_NAME = '3wees-fight-v1';
+const CACHE_NAME = '3wees-fight-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,12 @@ const ASSETS = [
   './js/fighter.js',
   './js/ai.js',
   './js/network.js',
-  './js/game.js'
+  './js/game.js',
+  './audio/owais/babi.mp4',
+  './audio/owais/bedan.mp4',
+  './audio/owais/enaho.mp4',
+  './audio/owais/hafarga3lak.mp4',
+  './audio/owais/khalas.mp4'
 ];
 
 self.addEventListener('install', (e) => {
