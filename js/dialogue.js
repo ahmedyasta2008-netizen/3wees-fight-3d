@@ -43,12 +43,32 @@ const DIALOGUE = {
   }
 };
 
+// Real recorded voiceover clips mapped by exact dialogue text
+const VOICE_CLIPS = {
+  'بابي': 'audio/owais/babi.mp4',
+  'خلاااااااااص': 'audio/owais/khalas.mp4',
+  'هفرقعلك': 'audio/owais/hafarga3lak.mp4',
+  'بضان بضان': 'audio/owais/bedan.mp4',
+  'انه': 'audio/owais/enaho.mp4'
+};
+
 const VoiceEngine = {
   enabled: true,
   lastSpokenAt: 0,
   arabicVoice: null,
+  audioPool: {},
+  currentAudio: null,
 
   init() {
+    // Preload real voiceover clips for instant zero-lag playback on mobile & desktop
+    for (const [text, src] of Object.entries(VOICE_CLIPS)) {
+      try {
+        const a = new Audio(src);
+        a.preload = 'auto';
+        this.audioPool[text] = a;
+      } catch (_) {}
+    }
+
     if (!('speechSynthesis' in window)) return;
     const load = () => {
       const voices = window.speechSynthesis.getVoices() || [];
@@ -71,9 +91,31 @@ const VoiceEngine = {
   },
 
   speak(text, charId = 'owais', force = false) {
-    if (!this.enabled || !('speechSynthesis' in window)) return;
+    if (!this.enabled) return;
     const now = performance.now();
-    if (!force && now - this.lastSpokenAt < 900) return;
+    if (!force && now - this.lastSpokenAt < 850) return;
+
+    // 1. Play real recorded voiceover clip if available!
+    if (VOICE_CLIPS[text]) {
+      this.lastSpokenAt = now;
+      try {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        if (this.currentAudio) {
+          this.currentAudio.pause();
+          this.currentAudio.currentTime = 0;
+        }
+        const a = this.audioPool[text] || new Audio(VOICE_CLIPS[text]);
+        a.currentTime = 0;
+        a.volume = 1.0;
+        this.currentAudio = a;
+        const p = a.play();
+        if (p && p.catch) p.catch(() => {});
+      } catch (_) {}
+      return;
+    }
+
+    // 2. Fallback to Arabic TTS for lines without recorded audio yet
+    if (!('speechSynthesis' in window)) return;
     this.lastSpokenAt = now;
 
     try {
